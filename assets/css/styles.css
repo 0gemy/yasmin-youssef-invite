@@ -602,7 +602,7 @@ body.is-gated .intro,body.is-gated .ambient,body.is-gated .sound{visibility:hidd
   background:radial-gradient(closest-side,rgba(255,240,190,.95),rgba(255,226,150,.45) 55%,rgba(255,226,150,0) 100%)}
 .duo.is-in .duo__glow{animation:bloom 3.2s ease-out .05s forwards}
 @keyframes bloom{0%{opacity:0;transform:scale(.15)}25%{opacity:1;transform:scale(.7)}100%{opacity:.4;transform:scale(1.1)}}
-.duo__row{position:relative;display:flex;justify-content:center;gap:calc(13 * var(--vwu));perspective:900px;width:100%}
+.duo__row{position:relative;display:flex;justify-content:center;gap:calc(16 * var(--vwu));perspective:900px;width:100%}
 .duo__pt{margin:0;width:calc(38 * var(--vwu));display:flex;flex-direction:column;align-items:center;gap:calc(2 * var(--vhu));
   opacity:0;scale:.35;filter:brightness(2.2) blur(6px);
   transition:opacity 1s ease .3s, scale 2.2s cubic-bezier(.2,.85,.2,1) .3s, translate 2.2s cubic-bezier(.2,.85,.2,1) .3s, rotate 2.2s cubic-bezier(.2,.85,.2,1) .3s, filter 2s ease .5s}
@@ -619,7 +619,7 @@ body.is-gated .intro,body.is-gated .ambient,body.is-gated .sound{visibility:hidd
 .duo__arch::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 55%,#fffbe8,rgba(255,240,190,.8) 45%,rgba(255,240,190,0) 85%);opacity:1;transition:opacity 2.2s ease .7s}
 .duo.is-in .duo__arch::after{opacity:0}
 .duo__pt figcaption{font-family:var(--latin);font-style:italic;font-size:calc(7 * var(--vwu));color:var(--gold-deep);line-height:1}
-.duo__ring{position:absolute;left:50%;top:calc(7 * var(--vhu) + 24 * var(--vwu));width:calc(25 * var(--vwu));margin-left:calc(-12.5 * var(--vwu));overflow:visible;
+.duo__ring{position:absolute;left:50%;top:calc(7 * var(--vhu) + 24 * var(--vwu));width:calc(21 * var(--vwu));margin-left:calc(-10.5 * var(--vwu));overflow:visible;
   opacity:0;scale:.1;rotate:-200deg;filter:drop-shadow(0 0 8px rgba(255,226,150,.9))}
 .duo.is-in .duo__ring{opacity:1;scale:1;rotate:0deg;transition:opacity .6s ease 2s, scale 1.4s cubic-bezier(.2,1.3,.3,1) 2s, rotate 1.6s cubic-bezier(.2,.9,.3,1) 2s}
 .duo__crystal{position:absolute;left:50%;top:calc(7 * var(--vhu) + 2 * var(--vwu));width:calc(17 * var(--vwu));margin-left:calc(-8.5 * var(--vwu));overflow:visible;opacity:0;scale:.05;filter:brightness(3) drop-shadow(0 0 10px #fff)}
@@ -643,3 +643,6 @@ body.is-gated .intro,body.is-gated .ambient,body.is-gated .sound{visibility:hidd
 @keyframes sweepx{0%{opacity:0;transform:translate(0,0) rotate(0)}15%{opacity:1}80%{opacity:1}100%{opacity:0;transform:translate(calc(var(--dir) * 560%),-18px) rotate(calc(var(--dir) * 340deg))}}
 .sweep:nth-of-type(even){left:auto;right:-14%}
 @media (prefers-reduced-motion:reduce){.duo__pt,.duo__ring,.duo__crystal,.duo__rose,.duo__vine,.duo__flour{opacity:1 !important;scale:1 !important;translate:0 0 !important;rotate:0deg !important;filter:none !important}.duo__arch img{scale:1;filter:none}.duo__arch::after{display:none}}
+
+/* keep falling petals and roses off the name labels */
+.ambient.is-masked{-webkit-mask-image:linear-gradient(#000 0,#000 var(--m0),transparent var(--m0),transparent var(--m1),#000 var(--m1));mask-image:linear-gradient(#000 0,#000 var(--m0),transparent var(--m0),transparent var(--m1),#000 var(--m1))}

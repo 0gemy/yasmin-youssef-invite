@@ -230,14 +230,22 @@
       scroller.scrollTo({ top: targetY(b), behavior: reduce ? 'auto' : 'smooth' });
       await wait(cfg.scrollTravel || 780);
       if (story.aborted) return;
-      await wait(holdOf(b));
+      var end = Date.now() + holdOf(b), ty = targetY(b);
+      while (Date.now() < end) {
+        await wait(250);
+        /* a stray swipe or tap never stops the story: ease back to the beat */
+        if (Date.now() - lastInput > 700 && Math.abs(scroller.scrollTop - ty) > 10) {
+          scroller.scrollTo({ top: ty, behavior: reduce ? 'auto' : 'smooth' });
+        }
+      }
     }
     story.on = false;
   }
 
   /* the user always wins */
+  var lastInput = 0;
   function userInput() {
-    if (story.started) abortStory();
+    lastInput = Date.now();
     if (gateDone && !opened) openIntro(false);
   }
   ['wheel', 'touchstart', 'touchmove', 'keydown', 'pointerdown'].forEach(function (ev) {
@@ -248,7 +256,7 @@
     if (win.classList.contains('is-live') && !scroller.contains(e.target)) scroller.scrollTop += e.deltaY;
   }, { passive: true });
   document.addEventListener('visibilitychange', function () {
-    if (document.hidden) abortStory();
+    /* the story keeps its own clock; nothing to cancel */
   });
 
   /* ------------------------------------------------------------------ */
@@ -323,6 +331,19 @@
   /* ------------------------------------------------------------------ */
   /* reveal on scroll                                                    */
   /* ------------------------------------------------------------------ */
+  (function maskNames() {
+    var amb = document.getElementById('ambient');
+    var caps = document.querySelectorAll('.duo__pt figcaption');
+    if (!amb || !caps.length) return;
+    function upd() {
+      var r = caps[0].getBoundingClientRect(), vh = window.innerHeight;
+      if (r.bottom < 0 || r.top > vh) { amb.classList.remove('is-masked'); return; }
+      amb.style.setProperty('--m0', Math.max(0, r.top - 6) + 'px');
+      amb.style.setProperty('--m1', (r.bottom + 6) + 'px');
+      amb.classList.add('is-masked');
+    }
+    setInterval(upd, 120);
+  })();
   function observeBeats() {
     if (!('IntersectionObserver' in window)) {
       beats.forEach(function (b) { b.classList.add('is-in'); });

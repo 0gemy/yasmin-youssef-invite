@@ -669,3 +669,5 @@ body.is-gated .intro,body.is-gated .ambient,body.is-gated .sound{visibility:hidd
 .gem-star--4{left:10%;top:40%;animation-delay:.8s}.gem-star--5{left:55%;top:-4%;animation-delay:1.8s}.gem-star--6{right:4%;top:20%;animation-delay:.5s;width:calc(4 * var(--vwu));height:calc(4 * var(--vwu))}
 @keyframes gemTwinkle{0%,100%{opacity:0;transform:scale(.2) rotate(0)}45%{opacity:1;transform:scale(1) rotate(45deg)}70%{opacity:0;transform:scale(.3) rotate(90deg)}}
 @media (prefers-reduced-motion:reduce){.gem__t{animation:none}.gem-star{animation:none;opacity:.8}}
+
+.outro__names{margin:0;font-family:var(--latin);font-size:calc(13 * var(--vwu));line-height:1.15}

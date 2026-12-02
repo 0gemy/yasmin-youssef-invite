@@ -333,7 +333,7 @@
   /* ------------------------------------------------------------------ */
   (function maskNames() {
     var amb = document.getElementById('ambient');
-    var els = Array.prototype.slice.call(document.querySelectorAll('.names, .duo__pt figcaption'));
+    var els = Array.prototype.slice.call(document.querySelectorAll('.names, .duo__pt figcaption, .outro__names'));
     if (!amb || !els.length) return;
     var last = '';
     function upd() {

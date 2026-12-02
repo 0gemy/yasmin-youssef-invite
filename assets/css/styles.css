@@ -646,3 +646,26 @@ body.is-gated .intro,body.is-gated .ambient,body.is-gated .sound{visibility:hidd
 
 /* keep falling petals and roses off the name labels */
 .ambient.is-masked{-webkit-mask-image:linear-gradient(#000 0,#000 var(--m0),transparent var(--m0),transparent var(--m1),#000 var(--m1));mask-image:linear-gradient(#000 0,#000 var(--m0),transparent var(--m0),transparent var(--m1),#000 var(--m1))}
+
+/* diamond-set lettering */
+.gem{position:relative;display:inline-block}
+.gem__t{display:inline-block;font-weight:700;font-style:italic;
+  background-image:
+    linear-gradient(115deg,transparent 40%,rgba(255,255,255,.98) 50%,transparent 60%),
+    radial-gradient(circle at 50% 50%,#fff 0 1.3px,rgba(255,255,255,0) 2.4px),
+    linear-gradient(60deg,rgba(255,255,255,0) 0 45%,rgba(255,255,255,.9) 45% 55%,rgba(255,255,255,0) 55%),
+    repeating-linear-gradient(60deg,rgba(255,255,255,.85) 0 1.2px,rgba(255,255,255,0) 1.2px 7px),
+    repeating-linear-gradient(-60deg,rgba(150,100,25,.3) 0 1.2px,rgba(255,255,255,0) 1.2px 7px),
+    conic-gradient(from 20deg at 50% 50%,#F6DC8E,#C9993A,#FFFFFF,#B8862C,#F2D27E,#D6A845,#FFF6D6,#C9993A,#F6DC8E);
+  background-size:260% 100%,10px 10px,0 0,auto,auto,14px 14px;
+  background-position:120% 0,0 0,0 0,0 0,0 0,0 0;
+  background-repeat:no-repeat,repeat,no-repeat,repeat,repeat,repeat;
+  -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 0 .5px #7A5218) drop-shadow(0 0 .5px #7A5218) drop-shadow(0 3px 4px rgba(80,50,10,.3));
+  animation:gemSweep 4.8s ease-in-out 1.5s infinite}
+@keyframes gemSweep{0%{background-position:120% 0,0 0,0 0,0 0,0 0,0 0}60%,100%{background-position:-60% 0,0 0,0 0,0 0,0 0,0 0}}
+.gem-star{position:absolute;width:calc(5 * var(--vwu));height:calc(5 * var(--vwu));opacity:0;filter:drop-shadow(0 0 4px #fff3c4) drop-shadow(0 0 8px #e8c15a);pointer-events:none;animation:gemTwinkle 2.6s ease-in-out infinite}
+.gem-star--1{left:6%;top:8%;animation-delay:.2s}.gem-star--2{left:48%;top:-6%;animation-delay:1.3s;width:calc(4 * var(--vwu));height:calc(4 * var(--vwu))}.gem-star--3{right:2%;top:34%;animation-delay:2s}
+.gem-star--4{left:10%;top:40%;animation-delay:.8s}.gem-star--5{left:55%;top:-4%;animation-delay:1.8s}.gem-star--6{right:4%;top:20%;animation-delay:.5s;width:calc(4 * var(--vwu));height:calc(4 * var(--vwu))}
+@keyframes gemTwinkle{0%,100%{opacity:0;transform:scale(.2) rotate(0)}45%{opacity:1;transform:scale(1) rotate(45deg)}70%{opacity:0;transform:scale(.3) rotate(90deg)}}
+@media (prefers-reduced-motion:reduce){.gem__t{animation:none}.gem-star{animation:none;opacity:.8}}

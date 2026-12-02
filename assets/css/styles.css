@@ -570,3 +570,26 @@ body.is-gated .intro,body.is-gated .ambient,body.is-gated .sound{visibility:hidd
 .hero__inner{gap:calc(3 * var(--vhu)) !important}
 .venue{padding-block:calc(4 * var(--vhu)) !important;gap:calc(2 * var(--vhu)) !important}
 .venue .map{height:calc(30 * var(--vhu)) !important;aspect-ratio:auto !important}
+
+/* ---- scene fills the screen: the picture continues past its own edges ---- */
+.sc-bg{left:-684px;top:-684px;width:2440px;height:2440px;max-width:none}
+.intro__bg{display:none}
+/* ---- richer window ---- */
+.window__panel{
+  background:
+    radial-gradient(120% 40% at 50% 0%, rgba(241,204,196,.6), rgba(241,204,196,0) 70%),
+    radial-gradient(120% 40% at 50% 100%, rgba(241,204,196,.6), rgba(241,204,196,0) 70%),
+    repeating-linear-gradient(45deg, rgba(201,161,74,.10) 0 1px, transparent 1px 11px),
+    repeating-linear-gradient(-45deg, rgba(201,161,74,.10) 0 1px, transparent 1px 11px),
+    linear-gradient(180deg,var(--ivory),var(--cream)) !important}
+.wf-in{position:absolute;inset:8px;border:1.5px dotted rgba(201,161,74,.9);border-radius:9px;pointer-events:none}
+.wf-crown{position:absolute;left:50%;top:-24px;width:56px;height:24px;margin-left:-28px;filter:drop-shadow(0 0 6px rgba(255,226,150,.9))}
+.wf-vine{position:absolute;top:44px;bottom:44px;width:12px;height:calc(100% - 88px)}
+.wf-vine--l{left:11px}.wf-vine--r{right:11px;transform:scaleX(-1)}
+.wf-rose{position:absolute;width:34px;height:34px;filter:drop-shadow(0 3px 4px rgba(63,38,17,.35));opacity:0;transition:opacity .8s ease 1.6s}
+.intro.is-expanded .wf-rose,.intro.is-expanded .wf-flour,.intro.is-expanded .wf-vine,.intro.is-expanded .wf-crown,.intro.is-expanded .wf-in{opacity:1}
+.wf-rose--tl{left:-14px;top:-14px}.wf-rose--tr{right:-14px;top:-14px}.wf-rose--bl{left:-14px;bottom:-14px}.wf-rose--br{right:-14px;bottom:-14px}
+.wf-flour{position:absolute;left:50%;bottom:-8px;width:90px;height:14px;margin-left:-45px;opacity:0;transition:opacity .8s ease 1.6s}
+.wf-vine,.wf-crown,.wf-in{opacity:0;transition:opacity .8s ease 1.5s}
+.window-frame{animation:shim 4s ease-in-out infinite}
+@keyframes shim{0%,100%{box-shadow:0 0 0 1px rgba(255,251,243,.85) inset,0 0 0 2px rgba(156,116,36,.4),0 0 30px 6px rgba(255,226,150,.55)}50%{box-shadow:0 0 0 1px rgba(255,251,243,.85) inset,0 0 0 2px rgba(156,116,36,.4),0 0 48px 14px rgba(255,226,150,.9)}}

@@ -72,10 +72,11 @@ body::after{
 }
 
 /* ---------- 3. stage: butterfly + window ---------- */
-.intro{position:fixed;inset:0;z-index:20;overflow:hidden}
+.intro{position:fixed;inset:0;z-index:20;overflow:hidden;background:var(--champagne)}
 .intro__bg{
-  position:absolute;inset:0;
-  background:radial-gradient(120% 100% at 50% 42%, var(--paper-3) 0%, #F8E6D6 55%, #F0CFC2 100%);
+  position:absolute;inset:-60px;
+  background:url(../img/scene-bg.jpg) center/cover no-repeat;
+  filter:blur(26px) saturate(1.1);
 }
 .intro__canvas{
   position:absolute;inset:0;width:100%;height:100%;
@@ -85,86 +86,117 @@ body::after{
 .intro.is-open .intro__canvas{opacity:1}
 .svg-defs{position:absolute;width:0;height:0;overflow:hidden}
 
-/* the stage is a fixed 1000 x 1400 canvas; JS sets --z0 (whole butterfly)
-   and --z1 (zoomed in on the window) */
+/* the stage is a fixed 1072 x 1072 canvas (the reference picture's own
+   frame). JS sets --z0 (whole butterfly) and --z1 (camera inside the gap) */
 .stage{
   position:absolute;left:50%;top:50%;
-  width:1000px;height:1400px;margin:-700px 0 0 -500px;
+  width:1072px;height:1072px;margin:-536px 0 0 -536px;
   transform:scale(var(--z0,.4));
   transform-origin:50% 50%;
-  transition:transform 2.1s cubic-bezier(.65,0,.2,1);
+  transition:transform 3s cubic-bezier(.55,0,.2,1);
   will-change:transform;
   direction:ltr;
+  opacity:0;
 }
-.intro.is-zoom .stage{transform:scale(var(--z1,1))}
+.intro.is-seen .stage,.intro.is-open .stage{opacity:1;transition:transform 3s cubic-bezier(.55,0,.2,1), opacity 1.2s ease}
+.intro.is-zoom .stage{transform:translate(calc(var(--z1) * -5px), calc(var(--z1) * 16px)) scale(var(--z1,1))}
 
-.wings{position:absolute;inset:0;display:flex;perspective:2600px;transform-style:preserve-3d;z-index:2;pointer-events:none;transition:clip-path 1.7s cubic-bezier(.7,0,.2,1),-webkit-clip-path 1.7s cubic-bezier(.7,0,.2,1)}
-.window{z-index:1}
-.window-frame{z-index:3}
-.wing{
-  width:50%;height:100%;
-  transform-style:preserve-3d;
-  transition:transform 1.7s cubic-bezier(.62,.02,.24,1);
-  will-change:transform;
-}
-.wing--l{transform-origin:100% 50%;transform:rotateY(-78deg)}
-.wing--r{transform-origin:0% 50%;transform:rotateY(78deg)}
-.intro.is-open .wing--l,.intro.is-open .wing--r{transform:rotateY(0deg)}
-.wing__svg{width:100%;height:100%;display:block;overflow:visible;filter:drop-shadow(0 26px 30px rgba(63,38,17,.22))}
-.wing--r .wing__svg{transform:scaleX(-1)}
-.wings__body{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 10px 12px rgba(63,38,17,.25))}
+.scene{position:absolute;inset:0;perspective:1500px;perspective-origin:541px 520px;transform-style:preserve-3d}
+.sc{position:absolute;left:0;top:0;width:1072px;height:1072px;display:block;pointer-events:none}
+.sc-gap{opacity:0;transition:opacity 1.5s ease 1.1s}
+.intro.is-open .sc-gap{opacity:1}
+.sc-body{z-index:5}
 
-/* twinkle on the gems */
-.tw{animation:twinkle 3.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
-.tw2{animation-delay:1.1s}.tw3{animation-delay:2.2s}
-@keyframes twinkle{0%,100%{filter:brightness(1)}45%{filter:brightness(1.35) drop-shadow(0 0 5px rgba(255,244,205,.95))}}
+/* the two wings are cut out of the reference picture and hinge on the body */
+.wingbox{position:absolute;top:0;height:1072px;z-index:3;will-change:transform;transition:transform 2.3s cubic-bezier(.42,.05,.2,1) .2s}
+.wingbox img{width:100%;height:100%;display:block}
+.wingbox--l{left:0;width:541px;transform-origin:100% 50%;transform:rotateY(72deg)}
+.wingbox--r{left:541px;width:531px;transform-origin:0% 50%;transform:rotateY(-72deg)}
+.intro.is-open .wingbox--l,.intro.is-open .wingbox--r{transform:rotateY(0deg)}
+/* as the camera dives in, the wings sweep back around it */
+.intro.is-zoom .wingbox{transition:transform 3s cubic-bezier(.55,0,.2,1)}
+.intro.is-zoom .wingbox--l{transform:rotateY(-9deg)}
+.intro.is-zoom .wingbox--r{transform:rotateY(9deg)}
 
-/* the window the invitation lives in. It starts as the little card between
-   the wings and grows (inset animates) into the full opening. */
+/* the time portal in the gap between the wings */
+.portal{position:absolute;left:386px;top:300px;width:310px;height:500px;z-index:2;pointer-events:none;opacity:0;
+  transition:opacity 1.4s ease 1.3s;
+  -webkit-mask-image:radial-gradient(closest-side,#000 45%,transparent 100%);mask-image:radial-gradient(closest-side,#000 45%,transparent 100%);
+  mix-blend-mode:screen}
+.intro.is-open .portal{opacity:1}
+.intro.is-expanded .portal{opacity:0;transition:opacity 1.2s ease .3s}
+.portal__core{position:absolute;inset:0;border-radius:50%;
+  background:radial-gradient(closest-side, rgba(255,251,230,.95) 0%, rgba(255,226,150,.85) 22%, rgba(190,150,235,.55) 58%, rgba(120,80,190,0) 100%);
+  animation:core 3.2s ease-in-out infinite}
+.portal__rays{position:absolute;inset:-14%;border-radius:50%;
+  background:repeating-conic-gradient(from 0deg, rgba(255,240,190,.55) 0 5deg, rgba(255,240,190,0) 5deg 15deg);
+  -webkit-mask-image:radial-gradient(closest-side,transparent 8%,#000 40%,transparent 100%);mask-image:radial-gradient(closest-side,transparent 8%,#000 40%,transparent 100%);
+  animation:spin 14s linear infinite}
+.portal__ring{position:absolute;inset:0;border-radius:50%;border:3px solid rgba(255,236,170,.9);box-shadow:0 0 22px rgba(255,226,150,.8);opacity:0;animation:ring 3.6s ease-out infinite}
+.portal__ring.r2{animation-delay:1.2s}.portal__ring.r3{animation-delay:2.4s}
+@keyframes core{0%,100%{transform:scale(.96);filter:brightness(1)}50%{transform:scale(1.06);filter:brightness(1.18)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes ring{0%{transform:scale(1.25);opacity:0}15%{opacity:.9}100%{transform:scale(.08);opacity:0}}
+
+/* glints on the jewels */
+.gl{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;z-index:6;pointer-events:none;opacity:0;
+  background:
+   radial-gradient(circle, #fff 0 8%, rgba(255,248,214,.9) 14%, rgba(255,240,190,0) 52%),
+   linear-gradient(#fff,#fff) center/2px 100% no-repeat,
+   linear-gradient(#fff,#fff) center/100% 2px no-repeat;
+  mix-blend-mode:screen;animation:glint 3.4s ease-in-out infinite}
+.gl.g2{animation-delay:1.1s}.gl.g3{animation-delay:2.2s}
+.intro.is-open .gl{opacity:1}
+@keyframes glint{0%,100%{transform:scale(.2) rotate(0);opacity:0}45%{transform:scale(1) rotate(45deg);opacity:1}70%{transform:scale(.4) rotate(90deg);opacity:.2}}
+
+/* light flash as the camera breaks through */
+.intro::after{content:"";position:absolute;inset:0;z-index:7;pointer-events:none;opacity:0;
+  background:radial-gradient(circle at 50% 50%, #fffbe8 0%, rgba(255,240,190,.85) 35%, rgba(255,240,190,0) 75%)}
+.intro.is-flash::after{animation:flash 1.5s ease-out}
+@keyframes flash{0%{opacity:0}28%{opacity:.95}100%{opacity:0}}
+
+.window,.window-frame{z-index:4}
+/* the window the invitation lives in: it opens out of the portal */
 .window{
-  position:absolute;left:330px;top:380px;width:340px;height:640px;
-  opacity:0;transition:opacity .9s ease .7s;
+  position:absolute;left:414px;top:330px;width:254px;height:380px;
+  opacity:0;
 }
-.intro.is-open .window{opacity:1}
+.intro.is-expanded .window{opacity:1;transition:opacity .6s ease}
 .window__panel{
-  position:absolute;inset:0;overflow:hidden;
-  background:linear-gradient(180deg,var(--ivory),var(--cream));
-  clip-path:inset(245px 115px 245px 115px round 10px);
+  position:absolute;inset:0;overflow:hidden;border-radius:14px;
+  background:
+    radial-gradient(120% 40% at 50% 0%, rgba(241,204,196,.55), rgba(241,204,196,0) 70%),
+    radial-gradient(120% 40% at 50% 100%, rgba(241,204,196,.55), rgba(241,204,196,0) 70%),
+    linear-gradient(180deg,var(--ivory),var(--cream));
+  clip-path:inset(92px 43px 50px 43px round 6px);
   transition:clip-path 1.7s cubic-bezier(.7,0,.2,1);
 }
+.window.is-expanded .window__panel{clip-path:inset(0 round 14px)}
 .window-frame{
-  position:absolute;left:330px;top:380px;width:340px;height:640px;
-  pointer-events:none;border:4px solid var(--gold);border-radius:10px;
-  inset:auto;
+  position:absolute;left:457px;top:422px;width:168px;height:238px;
+  pointer-events:none;border:3px solid var(--gold);border-radius:6px;
   opacity:0;
-  box-shadow:0 0 0 1px rgba(255,251,243,.85) inset, 0 0 0 3px rgba(156,116,36,.35), 0 0 40px 6px rgba(230,201,127,.45);
-  transition:opacity .9s ease .7s, left 1.7s cubic-bezier(.7,0,.2,1), top 1.7s cubic-bezier(.7,0,.2,1), width 1.7s cubic-bezier(.7,0,.2,1), height 1.7s cubic-bezier(.7,0,.2,1), border-radius 1.7s;
+  box-shadow:0 0 0 1px rgba(255,251,243,.85) inset, 0 0 0 2px rgba(156,116,36,.4), 0 0 34px 8px rgba(255,226,150,.65);
+  transition:opacity .6s ease, left 1.7s cubic-bezier(.7,0,.2,1), top 1.7s cubic-bezier(.7,0,.2,1), width 1.7s cubic-bezier(.7,0,.2,1), height 1.7s cubic-bezier(.7,0,.2,1), border-radius 1.7s;
 }
-.intro.is-open .window-frame{opacity:1;left:445px;top:625px;width:110px;height:150px}
-.intro.is-open .window.is-expanded ~ .window-frame{left:340px;top:390px;width:320px;height:620px;border-radius:16px}
-.window__card{
-  position:absolute;left:115px;top:245px;width:110px;height:150px;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;
-  text-align:center;color:var(--bronze);
-  transition:opacity .5s ease;
-}
-.window.is-expanded .window__card{opacity:0}
-.window.is-expanded .window__panel{clip-path:inset(10px round 16px)}
-.card__heart{color:var(--gold);font-size:13px;line-height:1}
-.card__title{font-family:var(--latin);font-style:italic;font-size:21px;line-height:1.05;color:var(--bronze)}
-.card__rings{width:34px;height:20px}
+.intro.is-expanded .window-frame{opacity:1;left:414px;top:330px;width:254px;height:380px;border-radius:14px}
+.wc{position:absolute;width:46px;height:46px;opacity:0;transition:opacity .8s ease 1.4s}
+.intro.is-expanded .wc{opacity:1}
+.wc--tl{left:-6px;top:-6px}.wc--tr{right:-6px;top:-6px;transform:scaleX(-1)}
+.wc--bl{left:-6px;bottom:-6px;transform:scaleY(-1)}.wc--br{right:-6px;bottom:-6px;transform:scale(-1,-1)}
 .window__scroll{
   position:absolute;inset:0;
-  --vwu:3.4px;--vhu:6.4px;
+  --vwu:2.54px;--vhu:3.8px;
   overflow-y:hidden;overflow-x:hidden;
   overscroll-behavior:contain;
   scrollbar-width:none;
-  opacity:0;transition:opacity .9s ease .7s;
+  opacity:0;transition:opacity .9s ease .9s;
   -webkit-overflow-scrolling:touch;
 }
 .window__scroll::-webkit-scrollbar{display:none}
 .window.is-expanded .window__scroll{opacity:1}
 .window.is-live .window__scroll{overflow-y:auto}
+
 
 .intro__caption{
   position:absolute;left:0;right:0;
@@ -494,3 +526,47 @@ body.is-gated .intro,body.is-gated .ambient,body.is-gated .sound{visibility:hidd
 .ring__spark path{transform-box:fill-box;transform-origin:center}
 .ring-line{margin:0;font-family:var(--display);font-size:2rem;color:var(--ink-soft);line-height:1.6}
 .credit{margin:1.6rem 0 0;font-size:.62rem;line-height:1.5;color:var(--ink-mute);opacity:.75;max-width:34ch}
+
+
+/* ---------- 18. rich details (round 3) ---------- */
+.intro__caption{display:none}
+.hero__flour{width:calc(52 * var(--vwu));height:auto}
+.engage{padding-block:calc(6 * var(--vhu))}
+.engage__wrap{width:calc(82 * var(--vwu));max-width:420px;filter:drop-shadow(0 16px 20px rgba(63,38,17,.2))}
+.engage__svg{width:100%;height:auto;display:block;overflow:visible}
+.engage__draw path{stroke-dasharray:1400;stroke-dashoffset:1400;transition:stroke-dashoffset 2.4s var(--ease-out)}
+.engage.is-in .engage__draw path{stroke-dashoffset:0}
+.spk{transform-box:fill-box;transform-origin:center;animation:twinkle 3s ease-in-out infinite}
+@keyframes twinkle{0%,100%{transform:scale(.4);opacity:.3}50%{transform:scale(1.25);opacity:1}}
+.engage__word{filter:drop-shadow(0 1px 0 rgba(255,255,255,.7))}
+.couple{padding-block:calc(5 * var(--vhu))}
+.couple__fig{position:relative;margin:0;width:calc(76 * var(--vwu));max-width:380px}
+.couple__arch{position:relative;aspect-ratio:2/3;overflow:hidden;border-radius:999px 999px 14px 14px;
+  border:3px solid var(--gold);outline:1px solid var(--gold-light);outline-offset:5px;
+  box-shadow:0 0 0 7px rgba(255,251,243,.9), 0 0 0 9px rgba(201,161,74,.5), 0 24px 40px -22px var(--shadow), 0 0 40px rgba(255,226,150,.5)}
+.couple__arch img{width:100%;height:100%;object-fit:cover;object-position:50% 40%;display:block;animation:kenburns 14s ease-in-out infinite alternate}
+@keyframes kenburns{from{transform:scale(1)}to{transform:scale(1.08)}}
+.couple__rose{position:absolute;width:30%;height:auto;filter:drop-shadow(0 6px 8px rgba(63,38,17,.3))}
+.couple__rose--a{left:-13%;bottom:-4%}
+.couple__rose--b{right:-10%;bottom:6%;width:24%;transform:rotate(30deg)}
+.couple__rose--c{left:-8%;top:30%;width:18%}
+.couple__flour{display:block;width:60%;margin:calc(2 * var(--vhu)) auto 0}
+.couple__rose,.couple__flour{overflow:visible}
+.beat.couple.is-in .couple__rose{animation:bob 5s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-6px) rotate(8deg)}}
+.photo__tag{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);font-size:.6rem;line-height:1;padding:.32rem .55rem;border-radius:999px;background:rgba(255,251,243,.86);color:var(--bronze-deep);border:1px solid var(--line-soft);white-space:nowrap}
+/* falling roses and petals over everything */
+.ambient{z-index:60}
+.fall{position:absolute;top:-10vh;left:var(--l);width:var(--s);height:var(--s);animation:fallY var(--d) linear var(--dl) infinite;will-change:transform}
+.fall svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 4px 5px rgba(63,38,17,.22));animation:sway calc(var(--d) / 3.2) ease-in-out var(--dl) infinite alternate}
+@keyframes fallY{from{transform:translate3d(0,0,0)}to{transform:translate3d(var(--dx),122vh,0)}}
+@keyframes sway{from{transform:translateX(calc(var(--x) * -1)) rotate(-50deg) rotateY(0)}to{transform:translateX(var(--x)) rotate(60deg) rotateY(160deg)}}
+@media (prefers-reduced-motion:reduce){.fall{display:none}.gl{display:none}}
+
+.names__one,.names__two{font-size:calc(15.5 * var(--vwu)) !important}
+.names__and{font-size:calc(8 * var(--vwu)) !important}
+.invite-line{padding-inline:calc(2 * var(--vwu));font-size:calc(5.4 * var(--vwu)) !important;line-height:1.85}
+.invite-date{font-size:calc(4.6 * var(--vwu)) !important}
+.hero__inner{gap:calc(3 * var(--vhu)) !important}
+.venue{padding-block:calc(4 * var(--vhu)) !important;gap:calc(2 * var(--vhu)) !important}
+.venue .map{height:calc(30 * var(--vhu)) !important;aspect-ratio:auto !important}

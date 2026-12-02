@@ -256,57 +256,32 @@
   /* ------------------------------------------------------------------ */
   var opened = false;
   var gateDone = false;
-  /* camera: z0 shows the whole butterfly, z1 pushes in on the window */
+  /* camera: z0 shows the whole butterfly, z1 dives into the gap */
   function fitStage() {
     var vw = window.innerWidth, vh = window.innerHeight;
-    var z0 = Math.min(vw * 0.98 / 1000, vh * 0.9 / 1400);
-    var z1 = Math.max(z0, Math.min(vw * 0.74 / 340, vh * 0.76 / 640));
+    var z0 = Math.min(vw * 1.0 / 1072, vh * 0.95 / 1072);
+    var z1 = Math.max(z0, Math.min(vw * 0.88 / 254, vh * 0.86 / 380));
     stage.style.setProperty('--z0', z0.toFixed(4));
     stage.style.setProperty('--z1', z1.toFixed(4));
   }
   window.addEventListener('resize', fitStage);
   fitStage();
 
-  /* the wings sit in front of the window with a rounded hole cut out of
-     them, so the gold filigree frames the content at every size. */
-  var wingsEl = document.getElementById('wings');
-  function holePoly(x, y, w, h, r) {
-    var pts = [], k = 5, i, a;
-    var cs = [[x + w - r, y + r, -90], [x + w - r, y + h - r, 0], [x + r, y + h - r, 90], [x + r, y + r, 180]];
-    cs.forEach(function (c) {
-      for (i = 0; i <= k; i++) {
-        a = (c[2] + 90 * i / k) * Math.PI / 180;
-        pts.push((c[0] + Math.cos(a) * r).toFixed(1) + 'px ' + (c[1] + Math.sin(a) * r).toFixed(1) + 'px');
-      }
-    });
-    return pts;
-  }
-  function wingClip(x, y, w, h, r) {
-    var hole = holePoly(x, y, w, h, r);
-    return 'polygon(evenodd, 0px 0px, 1000px 0px, 1000px 1400px, 0px 1400px, 0px 0px, ' + hole.join(', ') + ', ' + hole[0] + ')';
-  }
-  var CLIP_CLOSED = wingClip(499, 699, 2, 2, 1);
-  var CLIP_CARD = wingClip(445, 625, 110, 150, 10);
-  var CLIP_OPEN = wingClip(340, 390, 320, 620, 16);
-  wingsEl.style.clipPath = CLIP_CLOSED;
-  wingsEl.style.webkitClipPath = CLIP_CLOSED;
-
+  /* 1 folded butterfly -> 2 wings open -> 3 camera dives through the gap
+     (time portal) -> 4 flash, the window opens out of the light */
   function openIntro(byGesture) {
     if (opened) return;
     opened = true;
     intro.classList.add('is-open');
-    wingsEl.style.clipPath = CLIP_CARD; wingsEl.style.webkitClipPath = CLIP_CARD;
     startVortex();
     if (byGesture) startMusic();
 
-    /* wings are open: push in, and the card grows into the window */
+    setTimeout(function () { intro.classList.add('is-zoom'); }, reduce ? 50 : 2300);
     setTimeout(function () {
-      intro.classList.add('is-zoom');
-      setTimeout(function () {
-        win.classList.add('is-expanded');
-        wingsEl.style.clipPath = CLIP_OPEN; wingsEl.style.webkitClipPath = CLIP_OPEN;
-      }, 350);
-    }, reduce ? 50 : 1800);
+      intro.classList.add('is-flash');
+      win.classList.add('is-expanded');
+      intro.classList.add('is-expanded');
+    }, reduce ? 100 : 4000);
 
     setTimeout(function () {
       win.classList.add('is-live');
@@ -318,8 +293,32 @@
         story.started = true;
         setTimeout(runStory, 900);
       }
-    }, reduce ? 200 : 4100);
+    }, reduce ? 200 : 6000);
   }
+
+  /* roses and petals drifting down over everything */
+  (function falling() {
+    var host = document.getElementById('ambient');
+    if (!host || reduce) return;
+    var cols = ['#F4C9C6', '#EBA3A8', '#FBD9D6', '#E39AA0'];
+    for (var i = 0; i < 26; i++) {
+      var rose = i % 6 === 0;
+      var el = document.createElement('div');
+      el.className = 'fall';
+      var size = rose ? 26 + Math.random() * 16 : 14 + Math.random() * 14;
+      var d = 9 + Math.random() * 10;
+      el.style.setProperty('--l', (Math.random() * 100).toFixed(1) + '%');
+      el.style.setProperty('--s', size.toFixed(1) + 'px');
+      el.style.setProperty('--d', d.toFixed(1) + 's');
+      el.style.setProperty('--dl', (-Math.random() * d).toFixed(1) + 's');
+      el.style.setProperty('--x', (14 + Math.random() * 26).toFixed(0) + 'px');
+      el.style.setProperty('--dx', ((Math.random() - .5) * 14).toFixed(1) + 'vw');
+      el.innerHTML = rose
+        ? '<svg viewBox="-20 -20 40 40"><use href="#rose"/></svg>'
+        : '<svg viewBox="0 0 20 30" style="opacity:.92"><use href="#petal"/></svg>';
+      host.appendChild(el);
+    }
+  })();
 
   /* ------------------------------------------------------------------ */
   /* reveal on scroll                                                    */
@@ -360,6 +359,7 @@
       openIntro(false);
       beats.forEach(function (b) { b.classList.add('is-in'); });
     } else {
+      intro.classList.add('is-seen');
       setTimeout(function () { openIntro(false); }, cfg.introDelay || 1600);
     }
   }

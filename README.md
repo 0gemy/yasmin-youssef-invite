@@ -12,15 +12,15 @@ python3 -m http.server 8000
 - **التاريخ والساعة**: `assets/js/config.js` → `dateISO` (التاريخ المكتوب في الصفحة والعدّاد الاتنين بيتحسبوا منه).
 - **نص الدعوة والأسماء**: `index.html` (قسم `.hero`).
 - **المكان**: `index.html` (قسم `.venue`)، ولينك الخريطة في نفس المكان.
-- **الصور**: استبدل `assets/img/photo-1.jpg` و `assets/img/photo-2.jpg` بصورهم (نفس الأسماء، مقاس 4:5 أحسن حاجة). وامسح سطر `<span class="photo__tag">صورة مؤقتة</span>` بعد ما تحط الصور الحقيقية.
+- **الصور**: استبدل `assets/img/photo-1.jpg` .. `photo-4.jpg` بصورهم (نفس الأسماء، مقاس 4:5 أحسن حاجة). الصور الحالية مؤقتة (ستوك من Wikimedia Commons: Sine lolo CC BY-SA 4.0، و Wesley Tingey CC0). امسح علامة `photo__tag` وسطر `.credit` في آخر `index.html` بعد ما تحط الصور الحقيقية.
 - **الموسيقى**: استبدل `assets/audio/theme.mp3`.
-- **الألوان**: كلها في أول `assets/css/styles.css` تحت `:root` (المتغيرات المسماة mint / celadon / pistachio / avocado / jade / moss / olive / forest / emerald / teal-green).
+- **الألوان**: كلها في أول `assets/css/styles.css` تحت `:root` (champagne / gold-light / gold / gold-deep / cream / ivory / pearl / blush / blush-deep / bronze / bronze-deep).
 - **نص المشاركة**: `assets/js/config.js` → `shareText`.
 
 ## السلوك
-- الصفحة بتفتح لوحدها بعد حوالي ١.٦ ثانية، وأي لمسة أو سكرول بيفتحها فورًا.
+- أول شاشة فيها زرار واحد لتشغيل الصوت (المتصفحات بتمنع الصوت من غير لمسة). بعد الضغطة الفراشة بتفتح جناحيها والدعوة بتظهر وتتحرك جوّه الأجنحة. فيه زرار "افتح بدون صوت".
+- شكل الفراشة بيتولّد من `tools/make_butterfly.py`.
 - بعد الفتح بتتحرك لوحدها من أول الصفحة لآخرها وتقف عند كل عنصر، وأول ما المستخدم يعمل سكرول أو يلمس حاجة بتوقف فورًا ويسوق هو بنفسه.
-- الموسيقى محتاجة لمسة واحدة (المتصفحات بتمنع التشغيل التلقائي) — زرار الصوت تحت.
 
 ## نشر
 GitHub Pages من فرع `main` — الرابط: https://0gemy.github.io/yasmin-youssef-invite/

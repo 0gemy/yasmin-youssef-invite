@@ -5,6 +5,9 @@
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var body = document.body;
   var intro = document.getElementById('intro');
+  var stage = document.getElementById('stage');
+  var win = document.getElementById('window');
+  var scroller = document.getElementById('scroller');
   var canvas = document.getElementById('vortex');
   var soundBtn = document.getElementById('sound');
   var audio = document.getElementById('music');
@@ -162,15 +165,15 @@
       var alpha = p.o * (0.2 + 0.8 * grow) * (0.4 + 0.6 * (1 - rr / (Math.min(W, H) * 0.7)));
       ctx.beginPath();
       ctx.fillStyle = p.d > 0.62
-        ? 'rgba(54,74,20,' + alpha.toFixed(3) + ')'
-        : 'rgba(137,166,99,' + alpha.toFixed(3) + ')';
+        ? 'rgba(201,161,74,' + alpha.toFixed(3) + ')'
+        : 'rgba(221,163,157,' + alpha.toFixed(3) + ')';
       ctx.arc(x, y, p.s, 0, Math.PI * 2);
       ctx.fill();
     }
     var g = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.min(W, H) * 0.30);
-    g.addColorStop(0, 'rgba(247,250,242,0.95)');
-    g.addColorStop(0.45, 'rgba(237,243,230,0.55)');
-    g.addColorStop(1, 'rgba(237,243,230,0)');
+    g.addColorStop(0, 'rgba(255,246,226,0.9)');
+    g.addColorStop(0.45, 'rgba(241,223,186,0.5)');
+    g.addColorStop(1, 'rgba(241,223,186,0)');
     ctx.fillStyle = g;
     ctx.beginPath();
     ctx.arc(cx, cy, Math.min(W, H) * 0.30, 0, Math.PI * 2);
@@ -203,10 +206,9 @@
     return isNaN(v) ? 1800 : v;
   }
   function targetY(el) {
-    var r = el.getBoundingClientRect();
-    var vh = window.innerHeight;
-    var offset = r.height < vh ? (vh - r.height) / 2 : Math.min(72, vh * 0.09);
-    return Math.max(0, Math.round(window.scrollY + r.top - offset));
+    var vh = scroller.clientHeight;
+    var offset = el.offsetHeight < vh ? (vh - el.offsetHeight) / 2 : 24;
+    return Math.max(0, Math.round(el.offsetTop - offset));
   }
   function wait(ms) {
     return new Promise(function (resolve) {
@@ -225,7 +227,7 @@
       if (story.aborted) return;
       var b = beats[i];
       b.classList.add('is-in');
-      window.scrollTo({ top: targetY(b), behavior: reduce ? 'auto' : 'smooth' });
+      scroller.scrollTo({ top: targetY(b), behavior: reduce ? 'auto' : 'smooth' });
       await wait(cfg.scrollTravel || 780);
       if (story.aborted) return;
       await wait(holdOf(b));
@@ -236,11 +238,15 @@
   /* the user always wins */
   function userInput() {
     if (story.started) abortStory();
-    if (!opened) openIntro(true);
+    if (gateDone && !opened) openIntro(false);
   }
   ['wheel', 'touchstart', 'touchmove', 'keydown', 'pointerdown'].forEach(function (ev) {
     window.addEventListener(ev, userInput, { passive: true });
   });
+  /* desktop: a wheel over the wings scrolls the window too */
+  window.addEventListener('wheel', function (e) {
+    if (win.classList.contains('is-live') && !scroller.contains(e.target)) scroller.scrollTop += e.deltaY;
+  }, { passive: true });
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) abortStory();
   });
@@ -249,26 +255,70 @@
   /* intro                                                               */
   /* ------------------------------------------------------------------ */
   var opened = false;
+  var gateDone = false;
+  /* camera: z0 shows the whole butterfly, z1 pushes in on the window */
+  function fitStage() {
+    var vw = window.innerWidth, vh = window.innerHeight;
+    var z0 = Math.min(vw * 0.98 / 1000, vh * 0.9 / 1400);
+    var z1 = Math.max(z0, Math.min(vw * 0.74 / 340, vh * 0.76 / 640));
+    stage.style.setProperty('--z0', z0.toFixed(4));
+    stage.style.setProperty('--z1', z1.toFixed(4));
+  }
+  window.addEventListener('resize', fitStage);
+  fitStage();
+
+  /* the wings sit in front of the window with a rounded hole cut out of
+     them, so the gold filigree frames the content at every size. */
+  var wingsEl = document.getElementById('wings');
+  function holePoly(x, y, w, h, r) {
+    var pts = [], k = 5, i, a;
+    var cs = [[x + w - r, y + r, -90], [x + w - r, y + h - r, 0], [x + r, y + h - r, 90], [x + r, y + r, 180]];
+    cs.forEach(function (c) {
+      for (i = 0; i <= k; i++) {
+        a = (c[2] + 90 * i / k) * Math.PI / 180;
+        pts.push((c[0] + Math.cos(a) * r).toFixed(1) + 'px ' + (c[1] + Math.sin(a) * r).toFixed(1) + 'px');
+      }
+    });
+    return pts;
+  }
+  function wingClip(x, y, w, h, r) {
+    var hole = holePoly(x, y, w, h, r);
+    return 'polygon(evenodd, 0px 0px, 1000px 0px, 1000px 1400px, 0px 1400px, 0px 0px, ' + hole.join(', ') + ', ' + hole[0] + ')';
+  }
+  var CLIP_CLOSED = wingClip(499, 699, 2, 2, 1);
+  var CLIP_CARD = wingClip(445, 625, 110, 150, 10);
+  var CLIP_OPEN = wingClip(340, 390, 320, 620, 16);
+  wingsEl.style.clipPath = CLIP_CLOSED;
+  wingsEl.style.webkitClipPath = CLIP_CLOSED;
+
   function openIntro(byGesture) {
     if (opened) return;
     opened = true;
     intro.classList.add('is-open');
+    wingsEl.style.clipPath = CLIP_CARD; wingsEl.style.webkitClipPath = CLIP_CARD;
     startVortex();
     if (byGesture) startMusic();
 
-    setTimeout(function () { intro.classList.add('is-entering'); }, 1150);
+    /* wings are open: push in, and the card grows into the window */
     setTimeout(function () {
-      intro.classList.add('is-done');
+      intro.classList.add('is-zoom');
+      setTimeout(function () {
+        win.classList.add('is-expanded');
+        wingsEl.style.clipPath = CLIP_OPEN; wingsEl.style.webkitClipPath = CLIP_OPEN;
+      }, 350);
+    }, reduce ? 50 : 1800);
+
+    setTimeout(function () {
+      win.classList.add('is-live');
       body.classList.remove('is-locked');
       body.classList.add('is-started');
-      stopVortex();
       document.querySelector('.hero').classList.add('is-in');
       observeBeats();
       if (cfg.autoplay !== false && !reduce) {
         story.started = true;
         setTimeout(runStory, 900);
       }
-    }, 1900);
+    }, reduce ? 200 : 4100);
   }
 
   /* ------------------------------------------------------------------ */
@@ -283,7 +333,7 @@
       entries.forEach(function (e) {
         if (e.isIntersecting) e.target.classList.add('is-in');
       });
-    }, { threshold: 0.2, rootMargin: '0px 0px -10% 0px' });
+    }, { root: scroller, threshold: 0.2, rootMargin: '0px 0px -10% 0px' });
     beats.forEach(function (b) { io.observe(b); });
   }
 
@@ -296,10 +346,23 @@
   setupActions();
   setSound(false);
 
-  if (reduce) {
-    openIntro(false);
-    setTimeout(function () { beats.forEach(function (b) { b.classList.add('is-in'); }); }, 0);
-  } else {
-    setTimeout(function () { openIntro(false); }, cfg.introDelay || 1600);
+  /* the sound gate comes first: one tap turns the sound on (a tap is the
+     only thing browsers accept for audio) and then the invitation opens. */
+  var gate = document.getElementById('gate');
+  function passGate(withSound) {
+    if (gateDone) return;
+    gateDone = true;
+    if (withSound) startMusic();
+    gate.classList.add('is-gone');
+    body.classList.remove('is-gated');
+    setTimeout(function () { gate.style.display = 'none'; }, 900);
+    if (reduce) {
+      openIntro(false);
+      beats.forEach(function (b) { b.classList.add('is-in'); });
+    } else {
+      setTimeout(function () { openIntro(false); }, cfg.introDelay || 1600);
+    }
   }
+  document.getElementById('gateSound').addEventListener('click', function (e) { e.stopPropagation(); passGate(true); });
+  document.getElementById('gateSilent').addEventListener('click', function (e) { e.stopPropagation(); passGate(false); });
 })();

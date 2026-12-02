@@ -333,16 +333,38 @@
   /* ------------------------------------------------------------------ */
   (function maskNames() {
     var amb = document.getElementById('ambient');
-    var caps = document.querySelectorAll('.duo__pt figcaption');
-    if (!amb || !caps.length) return;
+    var els = Array.prototype.slice.call(document.querySelectorAll('.names, .duo__pt figcaption'));
+    if (!amb || !els.length) return;
+    var last = '';
     function upd() {
-      var r = caps[0].getBoundingClientRect(), vh = window.innerHeight;
-      if (r.bottom < 0 || r.top > vh) { amb.classList.remove('is-masked'); return; }
-      amb.style.setProperty('--m0', Math.max(0, r.top - 6) + 'px');
-      amb.style.setProperty('--m1', (r.bottom + 6) + 'px');
-      amb.classList.add('is-masked');
+      var vh = window.innerHeight, vw = window.innerWidth, holes = [];
+      els.forEach(function (el) {
+        var r = el.getBoundingClientRect();
+        if (r.bottom < 0 || r.top > vh || r.width < 4) return;
+        holes.push([r.left - 10, r.top - 8, r.width + 20, r.height + 16]);
+      });
+      var key = holes.join('|');
+      if (key === last) return;
+      last = key;
+      if (!holes.length) { amb.style.webkitMaskImage = amb.style.maskImage = 'none'; return; }
+      var g = 'linear-gradient(#000,#000)';
+      var imgs = [g], sizes = ['100% 100%'], pos = ['0 0'];
+      holes.forEach(function (h) {
+        imgs.push(g); sizes.push(h[2] + 'px ' + h[3] + 'px'); pos.push(h[0] + 'px ' + h[1] + 'px');
+      });
+      var set = function (k, v) { amb.style[k] = v; };
+      set('webkitMaskImage', imgs.join(','));
+      set('maskImage', imgs.join(','));
+      set('webkitMaskSize', sizes.join(','));
+      set('maskSize', sizes.join(','));
+      set('webkitMaskPosition', pos.join(','));
+      set('maskPosition', pos.join(','));
+      set('webkitMaskRepeat', 'no-repeat');
+      set('maskRepeat', 'no-repeat');
+      set('webkitMaskComposite', 'xor');
+      set('maskComposite', 'exclude');
     }
-    setInterval(upd, 120);
+    setInterval(upd, 100);
   })();
   function observeBeats() {
     if (!('IntersectionObserver' in window)) {

@@ -22,6 +22,7 @@
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/css/fonts.css">
 <link rel="stylesheet" href="assets/css/styles.css">
+<link rel="stylesheet" href="assets/css/env.css">
 <link rel="stylesheet" href="assets/css/dark.css">
 </head>
 <body class="is-locked is-gated">
@@ -41,6 +42,7 @@
 <div class="intro" id="intro">
   <div class="intro__bg"></div>
   <canvas class="intro__canvas" id="vortex" aria-hidden="true"></canvas>
+  <div class="sky" id="sky" aria-hidden="true"><div class="sky__l sky__l--far"></div><div class="sky__l sky__l--mid"></div><div class="sky__l sky__l--near"></div></div>
   <svg class="svg-defs" width="0" height="0" aria-hidden="true" focusable="false"><defs>
 <linearGradient id="goldG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF3C9"/><stop offset=".32" stop-color="#E2BB62"/><stop offset=".62" stop-color="#B98B2E"/><stop offset="1" stop-color="#F0D68E"/></linearGradient>
 <linearGradient id="gemG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".5" stop-color="#F3E4C5"/><stop offset="1" stop-color="#C9A14A"/></linearGradient>
@@ -66,7 +68,8 @@
         <div class="window__scroll" id="scroller">
 <main class="story" id="story">
 
-  <section class="beat hero" data-beat data-hold="2400">
+  <section class="beat hero" data-beat data-hold="8200">
+    <div class="hero__rings" aria-hidden="true"><i class="rglow"></i><svg viewBox="0 0 200 100"><g class="rg rg--l" style="transform-box:fill-box;transform-origin:center"><circle cx="82" cy="50" r="32" fill="none" stroke="url(#goldG)" stroke-width="7"/><circle cx="82" cy="50" r="28" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1"/></g><g class="rg rg--r" style="transform-box:fill-box;transform-origin:center"><circle cx="118" cy="50" r="32" fill="none" stroke="url(#goldG)" stroke-width="7"/><circle cx="118" cy="50" r="28" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1"/><circle cx="118" cy="16" r="5" fill="#fff" stroke="url(#goldG)" stroke-width="2"/></g></svg></div>
     <div class="hero__inner">
             <h1 class="names" dir="ltr" lang="en">
         <span class="names__one gem"><span class="gem__t">Yasmin</span><svg class="gem-star gem-star--1" viewBox="-10 -10 20 20" aria-hidden="true"><path d="M0,-10 Q1,-1 10,0 Q1,1 0,10 Q-1,1 -10,0 Q-1,-1 0,-10Z" fill="#fff"/></svg><svg class="gem-star gem-star--2" viewBox="-10 -10 20 20" aria-hidden="true"><path d="M0,-10 Q1,-1 10,0 Q1,1 0,10 Q-1,1 -10,0 Q-1,-1 0,-10Z" fill="#fff"/></svg><svg class="gem-star gem-star--3" viewBox="-10 -10 20 20" aria-hidden="true"><path d="M0,-10 Q1,-1 10,0 Q1,1 0,10 Q-1,1 -10,0 Q-1,-1 0,-10Z" fill="#fff"/></svg></span>
@@ -82,6 +85,16 @@
 
   <section class="beat countdown" data-beat data-hold="2200">
     <p class="eyebrow">باقي على الفرح</p>
+    <div class="candle" id="candle" aria-hidden="true"><svg viewBox="0 0 60 150">
+      <defs><linearGradient id="waxG" x1="0" x2="1"><stop offset="0" stop-color="#F3E4C5"/><stop offset=".5" stop-color="#FFFBF3"/><stop offset="1" stop-color="#E6CFA0"/></linearGradient>
+      <radialGradient id="flG" cx=".5" cy=".7" r=".6"><stop offset="0" stop-color="#FFF8D6"/><stop offset=".5" stop-color="#FFC857"/><stop offset="1" stop-color="#F08A24"/></radialGradient></defs>
+      <ellipse cx="30" cy="144" rx="24" ry="4.5" fill="url(#goldG)"/><path d="M12 144 Q30 130 48 144Z" fill="url(#goldG)"/>
+      <rect id="candleWax" x="19" y="60" width="22" height="80" rx="3" fill="url(#waxG)" stroke="#C9A14A" stroke-opacity=".5"/>
+      <ellipse id="candleTop" cx="30" cy="60" rx="11" ry="3" fill="#E6CFA0"/>
+      <path id="candleWick" d="M30 60 V52" stroke="#3F2611" stroke-width="1.6" stroke-linecap="round"/>
+      <g id="candleFlameG"><ellipse class="candle__glow" cx="30" cy="40" rx="18" ry="22" fill="#FFD56B" opacity=".35"/><path class="candle__flame" d="M30 20 C38 31 38 42 30 51 C22 42 22 31 30 20Z" fill="url(#flG)"/></g>
+    </svg></div>
+    <p class="candle__note" id="candleNote"></p>
     <div class="count" id="countdown" role="timer" aria-live="off">
       <div class="count__cell"><b data-cd="days">—</b><span>يوم</span></div>
       <div class="count__cell"><b data-cd="hours">—</b><span>ساعة</span></div>
@@ -141,6 +154,8 @@
   <footer class="beat outro" data-beat data-hold="2600">
     <p class="outro__names gem" dir="ltr" lang="en"><span class="gem__t">Yasmin &amp; Youssef</span><svg class="gem-star gem-star--1" viewBox="-10 -10 20 20" aria-hidden="true"><path d="M0,-10 Q1,-1 10,0 Q1,1 0,10 Q-1,1 -10,0 Q-1,-1 0,-10Z" fill="#fff"/></svg><svg class="gem-star gem-star--3" viewBox="-10 -10 20 20" aria-hidden="true"><path d="M0,-10 Q1,-1 10,0 Q1,1 0,10 Q-1,1 -10,0 Q-1,-1 0,-10Z" fill="#fff"/></svg><svg class="gem-star gem-star--5" viewBox="-10 -10 20 20" aria-hidden="true"><path d="M0,-10 Q1,-1 10,0 Q1,1 0,10 Q-1,1 -10,0 Q-1,-1 0,-10Z" fill="#fff"/></svg></p>
     <p class="outro__line">في انتظار تشريفكم</p>
+    <button class="btn btn--ghost" id="foldBtn" type="button"><span>اطوِ الدعوة</span></button>
+    
   </footer>
 </main>
         </div>
@@ -161,6 +176,28 @@
   </div>
 </div>
 
+<!-- ===================== ENVELOPE: the butterfly is the wax seal ===================== -->
+<div class="env" id="env" aria-hidden="true" role="dialog" aria-label="مظروف الدعوة">
+  <div class="env__wrap">
+    <div class="env__box" id="envBox">
+      <div class="env__back"></div>
+      <div class="env__sheet"><em>دعوة خطوبة</em><i></i><b>Yasmin &amp; Youssef</b></div>
+      <div class="env__front"></div>
+      <div class="env__flap"></div>
+      <button class="env__seal" id="envSeal" type="button" aria-label="اسحب الختم لفتح الدعوة"><img src="assets/img/seal.png" alt="" width="360" height="360"></button>
+    </div>
+    <p class="env__hint">اسحب الختم لتحت عشان تفتح الدعوة</p>
+  </div>
+  <div class="env__glow"></div>
+</div>
+
+<!-- ===================== FOLD: the page closes like a butterfly ===================== -->
+<div class="fold" id="fold" aria-hidden="true">
+  <div class="fold__p fold__p--l"><img src="assets/img/wing-l.webp" alt=""></div>
+  <div class="fold__p fold__p--r"><img src="assets/img/wing-r.webp" alt=""></div>
+  <button class="btn btn--solid fold__again" id="foldAgain" type="button"><span>افتح الدعوة تاني</span></button>
+</div>
+
 <!-- ===================== AMBIENT LAYER ===================== -->
 <div class="ambient" id="ambient" aria-hidden="true"></div>
 
@@ -179,6 +216,7 @@
 <audio id="music" src="assets/audio/theme.mp3" loop preload="auto" muted></audio>
 
 <script src="assets/js/config.js"></script>
+<script src="assets/js/env.js"></script>
 <script src="assets/js/app.js"></script>
 <script src="assets/js/extras.js"></script>
 <script src="assets/js/track.js"></script>

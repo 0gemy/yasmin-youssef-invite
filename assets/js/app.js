@@ -246,7 +246,7 @@
   var lastInput = 0;
   function userInput() {
     lastInput = Date.now();
-    if (gateDone && !opened) openIntro(false);
+    if (gateDone && envDone && !opened) openIntro(false);
   }
   ['wheel', 'touchstart', 'touchmove', 'keydown', 'pointerdown'].forEach(function (ev) {
     window.addEventListener(ev, userInput, { passive: true });
@@ -264,6 +264,7 @@
   /* ------------------------------------------------------------------ */
   var opened = false;
   var gateDone = false;
+  var envDone = false;
   /* camera: z0 shows the whole butterfly, z1 dives into the gap */
   function fitStage() {
     var vw = window.innerWidth, vh = window.innerHeight;
@@ -399,11 +400,17 @@
     body.classList.remove('is-gated');
     setTimeout(function () { gate.style.display = 'none'; }, 900);
     if (reduce) {
+      envDone = true;
       openIntro(false);
       beats.forEach(function (b) { b.classList.add('is-in'); });
     } else {
-      intro.classList.add('is-seen');
-      setTimeout(function () { openIntro(false); }, cfg.introDelay || 1600);
+      function afterEnvelope() {
+        envDone = true;
+        intro.classList.add('is-seen');
+        setTimeout(function () { openIntro(false); }, 1100);
+      }
+      if (window.InviteEnvelope) window.InviteEnvelope.show(afterEnvelope);
+      else { envDone = true; intro.classList.add('is-seen'); setTimeout(function () { openIntro(false); }, cfg.introDelay || 1600); }
     }
   }
   document.getElementById('gateSound').addEventListener('click', function (e) { e.stopPropagation(); passGate(true); });

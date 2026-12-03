@@ -1,0 +1,45 @@
+/* Dark mode: switched on by the moon button, remembered per device. Light stays the default. */
+.theme{
+  position:fixed;z-index:90;bottom:calc(14px + env(safe-area-inset-bottom));inset-inline-end:14px;
+  width:38px;height:38px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;
+  background:rgba(255,251,243,.88);border:1px solid var(--line-soft);color:var(--ink-soft);cursor:pointer;
+  backdrop-filter:blur(6px);box-shadow:0 10px 24px -20px var(--shadow);
+  transition:opacity .6s ease, transform .3s;opacity:0;transform:translateY(8px);padding:0;
+}
+body.is-started .theme{opacity:1;transform:none}
+body.is-gated .theme{visibility:hidden}
+.theme svg{width:18px;height:18px;display:block}
+.theme .theme__sun{display:none}
+html.dark .theme .theme__sun{display:block}
+html.dark .theme .theme__moon{display:none}
+.actions .btn + .btn{margin-top:.7rem}
+
+html.dark{
+  --champagne:#1B120C; --cream:#241810; --ivory:#2B1D13; --pearl:#2B1D13;
+  --paper:#1F150E; --paper-2:#2E2016; --paper-3:#35261A;
+  --ink:#F6E8C8; --ink-soft:#EBD9AE; --ink-mid:#D9BE82; --ink-mute:#D2AE62;
+  --line:rgba(230,201,127,.34); --line-soft:rgba(230,201,127,.2); --shadow:rgba(0,0,0,.5);
+  color-scheme:dark;
+}
+html.dark body{background:radial-gradient(120% 100% at 50% 40%,#2B1D13 0%,#1F150E 55%,#150E09 100%) fixed}
+html.dark body::before{mix-blend-mode:screen;opacity:.035}
+html.dark body::after{background:radial-gradient(120% 80% at 50% -10%,rgba(80,52,28,.55),rgba(80,52,28,0) 60%),radial-gradient(100% 60% at 50% 110%,rgba(10,6,3,.7),rgba(10,6,3,0) 55%)}
+html.dark .intro{background:#1B120C}
+html.dark .sc-bg{filter:brightness(.34) saturate(.9) contrast(1.05)}
+html.dark .window__panel{background:
+    radial-gradient(120% 40% at 50% 0%,rgba(120,70,60,.35),rgba(120,70,60,0) 70%),
+    radial-gradient(120% 40% at 50% 100%,rgba(120,70,60,.35),rgba(120,70,60,0) 70%),
+    repeating-linear-gradient(45deg,rgba(230,201,127,.07) 0 1px,transparent 1px 11px),
+    repeating-linear-gradient(-45deg,rgba(230,201,127,.07) 0 1px,transparent 1px 11px),
+    linear-gradient(180deg,#2B1D13,#1F150E) !important}
+html.dark .gate{background:radial-gradient(120% 100% at 50% 42%,#2B1D13 0%,#1F150E 55%,#150E09 100%)}
+html.dark .btn--solid,html.dark .gate__btn{background:#D9B35E;color:#2A1A0C;border-color:#F0D68E}
+html.dark .btn--solid:hover,html.dark .gate__btn:hover{background:#E6C97F}
+html.dark .btn--ghost{background:rgba(43,29,19,.7);color:var(--ink-soft)}
+html.dark .btn--ghost:hover{background:rgba(60,42,28,.9)}
+html.dark .sound,html.dark .theme{background:rgba(43,29,19,.88);color:var(--ink-soft)}
+html.dark .map iframe{filter:invert(.9) hue-rotate(180deg) saturate(.5) brightness(.9) contrast(.95)}
+html.dark .map::after{background:rgba(27,18,12,.25)}
+html.dark .engage__svg path:first-child{fill:#2B1D13;fill-opacity:.8}
+html.dark .photo__tag{background:rgba(43,29,19,.86);color:var(--ink-soft)}
+html.dark .names .gem__t,html.dark .outro__names .gem__t{filter:brightness(1.12)}
